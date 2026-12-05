@@ -97,3 +97,30 @@ private struct Row: Decodable {
         )
     }
 }
+// Textes d'affichage, calculés à partir des données brutes
+extension Game {
+    var playersText: String? {
+        guard let low = minPlayers, low > 0 else { return nil }
+        guard let high = maxPlayers, high > low else { return "\(low) joueur" + (low > 1 ? "s" : "") }
+        return "\(low) à \(high) joueurs"
+    }
+
+    var playtimeText: String? {
+        guard let low = minPlaytime, low > 0 else { return nil }
+        guard let high = maxPlaytime, high > low else { return "\(low) min" }
+        return "\(low) à \(high) min"
+    }
+
+    var ratingText: String? {
+        rating.map { $0.formatted(.number.precision(.fractionLength(1))) + " / 10" }
+    }
+
+    var weightText: String? {
+        weight.map { $0.formatted(.number.precision(.fractionLength(1))) + " / 5" }
+    }
+
+    var ageText: String? {
+        guard let age = minAge, age > 0 else { return nil }
+        return "\(age) ans et +"
+    }
+}
