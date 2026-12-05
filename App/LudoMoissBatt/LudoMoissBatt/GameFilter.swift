@@ -49,6 +49,7 @@ struct GameFilter: Equatable {
     var categories: Set<String> = []    // vide = tous les thèmes
     var coopOnly = false
     var showExpansions = false
+    var favoritesOnly = false
     var sort: GameSort = .rating
 
     static let timeChoices = [0, 20, 30, 45, 60, 90, 120]

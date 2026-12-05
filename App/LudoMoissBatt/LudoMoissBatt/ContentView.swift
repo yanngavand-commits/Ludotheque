@@ -8,10 +8,11 @@ struct ContentView: View {
     @State private var showFilters = false
     @State private var scrollTarget: Game.ID?
     
-    // Filtres, puis recherche, puis tri
+    // Filtres, puis favoris, puis recherche, puis tri
     private var visibleGames: [Game] {
         let kept = store.games.filter { game in
             filter.matches(game)
+            && (!filter.favoritesOnly || store.isFavorite(game))
             && (searchText.isEmpty || game.name.localizedStandardContains(searchText))
         }
         return filter.sorted(kept)
@@ -27,6 +28,14 @@ struct ContentView: View {
         selection = game.id
         scrollTarget = game.id
     }
+    private func favoriteButton(for game: Game) -> some View {
+        Button {
+            store.toggleFavorite(game)
+        } label: {
+            Label(store.isFavorite(game) ? "Retirer des favoris" : "Ajouter aux favoris",
+                  systemImage: store.isFavorite(game) ? "star.slash" : "star")
+        }
+    }
     
     var body: some View {
         NavigationSplitView {
@@ -34,7 +43,14 @@ struct ContentView: View {
                 List(selection: $selection) {
                     Section {
                         ForEach(visibleGames) { game in
-                            GameRow(game: game)
+                            GameRow(game: game, isFavorite: store.isFavorite(game))
+                                .swipeActions(edge: .leading) {
+                                    favoriteButton(for: game)
+                                        .tint(.yellow)
+                                }
+                                .contextMenu {
+                                    favoriteButton(for: game)
+                                }
                         }
                     } header: {
                         if !store.games.isEmpty {

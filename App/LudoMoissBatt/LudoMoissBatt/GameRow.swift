@@ -1,14 +1,8 @@
-//
-//  Untitled.swift
-//  LudoMoissBatt
-//
-//  Created by Yann GAVAND on 05/12/2026.
-//
-
 import SwiftUI
 
 struct GameRow: View {
     let game: Game
+    var isFavorite = false
 
     var body: some View {
         HStack(spacing: 12) {
@@ -35,7 +29,14 @@ struct GameRow: View {
                 .font(.caption)
                 .foregroundStyle(.secondary)
             }
-        }
+
+            Spacer()
+
+            if isFavorite {
+                Image(systemName: "star.fill")
+                    .foregroundStyle(.yellow)
+            }
+        }   // ← fin du HStack principal
         .padding(.vertical, 2)
     }
 }

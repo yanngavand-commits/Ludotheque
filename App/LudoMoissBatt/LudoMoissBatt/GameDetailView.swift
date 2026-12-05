@@ -9,6 +9,7 @@ import SwiftUI
 
 struct GameDetailView: View {
     let game: Game
+    @Environment(GameStore.self) private var store
 
     var body: some View {
         ScrollView {
@@ -53,6 +54,16 @@ struct GameDetailView: View {
             .frame(maxWidth: .infinity)
         }
         .navigationTitle(game.name)
+        .toolbar {
+            ToolbarItem {
+                Button {
+                    store.toggleFavorite(game)
+                } label: {
+                    Label(store.isFavorite(game) ? "Retirer des favoris" : "Ajouter aux favoris",
+                          systemImage: store.isFavorite(game) ? "star.fill" : "star")
+                }
+            }
+        }
         #if os(iOS)
         .navigationBarTitleDisplayMode(.inline)
         #endif

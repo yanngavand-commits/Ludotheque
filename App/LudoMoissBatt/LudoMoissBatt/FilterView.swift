@@ -46,6 +46,7 @@ struct FilterView: View {
                 Section {
                     Toggle("Coopératifs uniquement", isOn: $filter.coopOnly)
                     Toggle("Afficher les extensions", isOn: $filter.showExpansions)
+                    Toggle("Favoris uniquement", isOn: $filter.favoritesOnly)
                     NavigationLink {
                         CategoryPicker(selection: $filter.categories, all: allCategories)
                     } label: {

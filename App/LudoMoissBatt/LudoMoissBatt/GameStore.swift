@@ -16,6 +16,24 @@ final class GameStore {
     var isLoading = false
     var errorMessage: String?
     var categories: [String] = []
+    // Identifiants des jeux favoris, enregistrés sur l'appareil
+    var favorites: Set<Int> = Set(UserDefaults.standard.array(forKey: "favorites") as? [Int] ?? []) {
+        didSet {
+            UserDefaults.standard.set(Array(favorites), forKey: "favorites")
+        }
+    }
+
+    func isFavorite(_ game: Game) -> Bool {
+        favorites.contains(game.id)
+    }
+
+    func toggleFavorite(_ game: Game) {
+        if favorites.contains(game.id) {
+            favorites.remove(game.id)
+        } else {
+            favorites.insert(game.id)
+        }
+    }
 
     private let remoteURL = URL(string: "https://yanngavand-commits.github.io/Ludotheque/data.json")!
     private let cacheURL = URL.cachesDirectory.appending(path: "data.json")
