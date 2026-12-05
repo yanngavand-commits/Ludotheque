@@ -11,21 +11,8 @@
     ],
   },
   "files": [
+    { "kind": "folder", "path": "LudoMoissBatt", "target-membership": [ "LudoMoissBatt" ] },
     {
-      "kind": "folder",
-      "path": "LudoMoissBatt",
-      "target-membership": [
-        "LudoMoissBatt",
-      ],
-      "membership-exceptions": [
-        {
-          "target": "LudoMoissBatt",
-          "exclusions": [
-            "Untitled.swift",
-          ],
-        },
-      ],
-    }, {
       "kind": "group",
       "name": "Products",
       "children": [

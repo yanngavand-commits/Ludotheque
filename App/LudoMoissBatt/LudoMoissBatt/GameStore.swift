@@ -15,6 +15,7 @@ final class GameStore {
     var updated: Date?
     var isLoading = false
     var errorMessage: String?
+    var categories: [String] = []
 
     private let remoteURL = URL(string: "https://yanngavand-commits.github.io/Ludotheque/data.json")!
     private let cacheURL = URL.cachesDirectory.appending(path: "data.json")
@@ -50,5 +51,6 @@ final class GameStore {
         let catalog = try JSONDecoder().decode(Catalog.self, from: data)
         games = catalog.games.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         updated = catalog.updated
+        categories = catalog.categories.sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 }
