@@ -6,7 +6,8 @@ struct ContentView: View {
     @State private var searchText = ""
     @State private var filter = GameFilter()
     @State private var showFilters = false
-
+    @State private var scrollTarget: Game.ID?
+    
     // Filtres, puis recherche, puis tri
     private var visibleGames: [Game] {
         let kept = store.games.filter { game in
@@ -15,17 +16,36 @@ struct ContentView: View {
         }
         return filter.sorted(kept)
     }
-
+    
+    // Tire un jeu parmi ceux affichés, différent du jeu actuel si possible
+    private func pickRandomGame() {
+        var candidates = visibleGames
+        if candidates.count > 1 {
+            candidates.removeAll { $0.id == selection }
+        }
+        guard let game = candidates.randomElement() else { return }
+        selection = game.id
+        scrollTarget = game.id
+    }
+    
     var body: some View {
         NavigationSplitView {
-            List(selection: $selection) {
-                Section {
-                    ForEach(visibleGames) { game in
-                        GameRow(game: game)
+            ScrollViewReader { proxy in
+                List(selection: $selection) {
+                    Section {
+                        ForEach(visibleGames) { game in
+                            GameRow(game: game)
+                        }
+                    } header: {
+                        if !store.games.isEmpty {
+                            Text("\(visibleGames.count) jeux")
+                        }
                     }
-                } header: {
-                    if !store.games.isEmpty {
-                        Text("\(visibleGames.count) jeux")
+                }
+                .onChange(of: scrollTarget) { _, target in
+                    guard let target else { return }
+                    withAnimation {
+                        proxy.scrollTo(target, anchor: .center)
                     }
                 }
             }
@@ -41,10 +61,21 @@ struct ContentView: View {
                               : "line.3.horizontal.decrease.circle")
                     }
                 }
+                ToolbarItem {
+                    Button {
+                        pickRandomGame()
+                    } label: {
+                        Label("Au hasard", systemImage: "dice")
+                    }
+                    .disabled(visibleGames.isEmpty)
+                    .keyboardShortcut("r", modifiers: .command)
+                }
             }
             .sheet(isPresented: $showFilters) {
                 FilterView(filter: $filter, allCategories: store.categories)
+                
             }
+            
             .overlay {
                 if store.games.isEmpty {
                     if let message = store.errorMessage {
